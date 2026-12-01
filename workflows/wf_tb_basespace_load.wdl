@@ -28,7 +28,7 @@ workflow tb_basespace_load {
   parameter_meta {
     basespace_run_id: "Number from the run's BaseSpace URL: basespace.illumina.com/run/<number>/details"
     only_these_samples: "Optional. Comma-separated sample IDs to load from this run, from any project. Controls are not added automatically."
-    extra_negative_control_ids: "Optional. Comma-separated IDs of negative controls whose names don't start with NEG or NTC."
+    extra_negative_control_ids: "Optional. Comma-separated IDs of negative controls to load and flag: names that don't start with NEG or NTC, or controls in another BaseSpace project of this run."
     basespace_project: "BaseSpace project holding the TB samples. Ignored when only_these_samples is set."
     table_name: "Data table to write to. Use e.g. 'sample_test' while testing."
     write_to_table: "false = check and fetch only, write nothing to the data table."
@@ -56,7 +56,7 @@ workflow tb_basespace_load {
     Boolean allow_incomplete_run = false
     Boolean allow_replacing_rows_from_other_runs = false
     Boolean clear_old_columns_on_rerun = true
-    String loader_version = "tb-0.1.0"
+    String loader_version = "tb-0.2.0"
   }
 
   call basespace.check_run_and_samples as check_inputs {

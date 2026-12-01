@@ -139,6 +139,9 @@ task check_run_and_samples {
     (commit 13502ad, v0.3.2) and changed for TB:
       * pathogen is TB only; no BtB batch ID
       * batchid and the default sample set name are the BaseSpace run name
+      * sample_sheet_id is the same as the sample ID (row ID)
+      * negative controls in extra_negative_control_ids are loaded from any
+        project in the run
       * new column "accession": the sample ID with the run name removed
         (e.g. 26MSL00001-MA-M05166-260417 -> 26MSL00001). Used as the TheiaProk
         samplename, so LIMS reports carry the accession.
@@ -179,7 +182,7 @@ task check_run_and_samples {
     import sys
     from collections import OrderedDict
     
-    SCRIPT_VERSION = "tb-0.1.0"
+    SCRIPT_VERSION = "tb-0.2.0"
     
     PATHOGENS = ("TB",)
     LANE_RE = re.compile(r"_L(\d{1,3})$")
@@ -517,6 +520,30 @@ task check_run_and_samples {
             for g in in_project:
                 chosen.append((g, None))
     
+        # negative controls listed in extra_negative_control_ids are loaded from
+        # any project in the run, even when they are outside the target project
+        ctrl_missing, ctrl_ambiguous = [], []
+        for typed in opts["extra_negative_control_ids"]:
+            keys = {norm(typed)}
+            rec = sheet_by_key.get(norm(typed))
+            if rec:
+                keys.add(norm(rec["sample_id"]))
+            cands = [g for g in groups.values() if g["key"] in keys]
+            if not cands:
+                ctrl_missing.append(typed)
+            elif len(cands) > 1:
+                ctrl_ambiguous.append(f"{typed} (projects: {', '.join(sorted(g['project'] for g in cands))})")
+            elif not any(c is cands[0] for c, _t in chosen):
+                chosen.append((cands[0], typed))
+                if only or cands[0]["project"] != opts.get("project"):
+                    notes.append(f"{typed}: loaded as a negative control from project '{cands[0]['project']}'.")
+        if ctrl_missing:
+            failures.append(f"These samples from extra_negative_control_ids are not in run {opts['run_id']}: "
+                            f"{', '.join(ctrl_missing)}.")
+        if ctrl_ambiguous:
+            failures.append("These negative controls appear in more than one project of this run, so the "
+                            "workflow can't tell which to load: " + "; ".join(ctrl_ambiguous) + ".")
+    
         chosen_ids = {id(g) for g, _t in chosen}
     
         # ---- build sample records ---------------------------------------------
@@ -553,7 +580,7 @@ task check_run_and_samples {
             typed = next((t for gg, t in chosen if gg is g), None)
             rec = sheet_by_key.get(g["key"])
             sample_id = rec["sample_id"] if rec else (typed or g["base_names"][0])
-            sample_sheet_id = rec["sample_name"] if rec else g["base_names"][0]
+            sample_sheet_id = sample_id
     
             batchid = run_name
             accession = accession_from(sample_id, run_names)
@@ -615,11 +642,6 @@ task check_run_and_samples {
         for acc, ids in acc_seen.items():
             if len(ids) > 1:
                 failures.append(f"Samples {', '.join(ids)} would all report as accession '{acc}'.")
-    
-        loaded_ids = {norm(s["sample_id"]) for s in samples}
-        for x in opts["extra_negative_control_ids"]:
-            if norm(x) not in loaded_ids:
-                warnings.append(f"extra_negative_control_ids lists '{x}', but no such sample was loaded.")
     
         to_fetch = [s for s in samples if s["load_status"] == "loaded"]
         if not samples and not failures:

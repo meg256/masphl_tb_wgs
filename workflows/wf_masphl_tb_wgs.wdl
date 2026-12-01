@@ -36,7 +36,7 @@ workflow masphl_tb_wgs {
   parameter_meta {
     basespace_run_id: "Number from the run's BaseSpace URL: basespace.illumina.com/run/<number>/details"
     only_these_samples: "Optional. Comma-separated sample IDs to load from this run, from any project. Controls are not added automatically."
-    extra_negative_control_ids: "Optional. Comma-separated IDs of negative controls whose names don't start with NEG or NTC."
+    extra_negative_control_ids: "Optional. Comma-separated IDs of negative controls to load and flag: names that don't start with NEG or NTC, or controls in another BaseSpace project of this run."
     min_pct_gene_targets_full_coverage: "Warning (not fail) when fewer than this percent of gene targets have 100% coverage at the tbp-parser minimum depth (10x default)."
   }
 
@@ -74,7 +74,7 @@ workflow masphl_tb_wgs {
   }
 
   # not inputs: fixed for each release of this workflow
-  String workflow_version = "0.1.0"
+  String workflow_version = "0.2.0"
   String theiaprok_version = "v3.1.1"
 
   # ===========================================================================

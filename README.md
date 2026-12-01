@@ -20,7 +20,8 @@ tests/       pytest tests, fixtures, example inputs
 ## Per-run inputs (MASPHL_TB_WGS)
 
 - `basespace_run_id` (required)
-- `only_these_samples`, `extra_negative_control_ids` (optional, comma-separated)
+- `only_these_samples` (optional, comma-separated): load only these samples, from any project
+- `extra_negative_control_ids` (optional, comma-separated): negative controls to load and flag; may be in any project of the run
 
 Workspace defaults: `basespace_project` ("TB"), `access_token`, `terra_project`, `terra_workspace`.
 Nested TheiaProk settings in the Terra configuration:
@@ -29,7 +30,7 @@ Nested TheiaProk settings in the Terra configuration:
 
 ## Data table
 
-- Row ID: BaseSpace sample name (includes run name). `accession`: row ID with run name removed; TheiaProk samplename.
+- Row ID and `sample_sheet_id`: BaseSpace sample name (includes run name). `accession`: row ID with run name removed; TheiaProk samplename.
 - Sample set name: BaseSpace run name.
 - Loading stops if a row ID already exists from a different BaseSpace run (`allow_replacing_rows_from_other_runs`).
 

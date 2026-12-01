@@ -173,6 +173,7 @@ def test_nextseq_lanes_are_joined_in_lane_order(tmp_path):
     assert [f[:2] for f in fetch(out)] == [["MA0201", "ds.a,ds.b,ds.c,ds.d"], ["MA02010", "ds.z"]]
     r = {x["entity:sample_id"]: x for x in rows(out / "sample_rows.tsv")}
     assert r["MA0201"]["basespace_reads_pf"] == "42"
+    assert r["MA0201"]["sample_sheet_id"] == "MA0201"
 
 
 def test_underscore_renamed_to_hyphen_keeps_original_id(tmp_path):
@@ -265,11 +266,47 @@ def test_only_these_samples_space_separated_fails(tmp_path):
 def test_extra_negative_control(tmp_path):
     data = STD + [ds("BLANK7", "TB", "ds.8", reads=10)]
     code, out, summary = run(tmp_path, make_snapshot(tmp_path, data), project="TB",
-                             extra_negative_control_ids="BLANK7, NOTHERE")
+                             extra_negative_control_ids="BLANK7")
     assert code == 0
     r = {x["entity:sample_id"]: x["negative_control"] for x in rows(out / "sample_rows.tsv")}
     assert r["BLANK7"] == "yes" and r[S1] == "no"
-    assert "lists 'NOTHERE', but no such sample was loaded" in summary
+
+
+def test_extra_negative_control_not_in_run_fails(tmp_path):
+    code, _o, summary = run(tmp_path, make_snapshot(tmp_path, STD), project="TB",
+                            extra_negative_control_ids="NOTHERE")
+    assert code == 1 and "extra_negative_control_ids are not in run" in summary and "NOTHERE" in summary
+
+
+def test_negative_control_from_other_project_is_loaded(tmp_path):
+    ntc_ww = "NTC-WW-" + RUN_NAME
+    data = [ds(S1, "TB", "ds.1"), ds(S2, "TB", "ds.2"), ds(ntc_ww, "Wastewater", "ds.3", reads=40),
+            ds("WW-001", "Wastewater", "ds.4")]
+    code, out, summary = run(tmp_path, make_snapshot(tmp_path, data), project="TB",
+                             extra_negative_control_ids=ntc_ww)
+    assert code == 0
+    r = {x["entity:sample_id"]: x for x in rows(out / "sample_rows.tsv")}
+    assert set(r) == {S1, S2, ntc_ww}
+    assert r[ntc_ww]["negative_control"] == "yes" and r[ntc_ww]["basespace_project"] == "Wastewater"
+    assert "loaded as a negative control from project 'Wastewater'" in summary
+    assert [f[0] for f in fetch(out)] == [S1, S2, ntc_ww]
+
+
+def test_negative_control_added_to_only_these_samples(tmp_path):
+    data = STD + [ds("NEG-OTHER", "Other", "ds.9", reads=5)]
+    code, out, _s = run(tmp_path, make_snapshot(tmp_path, data), only_these_samples=S1,
+                        extra_negative_control_ids="NEG-OTHER")
+    assert code == 0
+    assert [x["entity:sample_id"] for x in rows(out / "sample_rows.tsv")] == [S1, "NEG-OTHER"]
+
+
+def test_sample_sheet_id_equals_sample_id(tmp_path):
+    sheet = v1_sheet([(NTC, NTC + "_AAAA_CCCC", "TB"), (S1, S1 + "_ACTTACTTCA_TCTGGAATTA", "TB"),
+                      (S2, S2 + "_GGGG_TTTT", "TB")])
+    code, out, _s = run(tmp_path, make_snapshot(tmp_path, STD, sheet), project="TB")
+    assert code == 0
+    for x in rows(out / "sample_rows.tsv"):
+        assert x["sample_sheet_id"] == x["entity:sample_id"]
 
 
 def test_control_prefix_is_case_insensitive(tmp_path):

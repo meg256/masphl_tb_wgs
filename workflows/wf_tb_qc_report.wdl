@@ -50,7 +50,7 @@ workflow tb_qc_report_standalone {
     Boolean require_submitter = true
   }
 
-  String workflow_version = "0.1.0"
+  String workflow_version = "0.2.0"
 
   call tb_qc.read_sample_set {
     input:
