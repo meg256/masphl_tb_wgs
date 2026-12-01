@@ -1,0 +1,7 @@
+{
+  "tb_qc_report_standalone.sample_set_name": "MA-M05166-260417",
+  "tb_qc_report_standalone.terra_project": "REPLACE_WITH_BILLING_PROJECT",
+  "tb_qc_report_standalone.terra_workspace": "REPLACE_WITH_TB_WORKSPACE",
+  "tb_qc_report_standalone.table_name": "sample",
+  "tb_qc_report_standalone.write_to_table": false
+}

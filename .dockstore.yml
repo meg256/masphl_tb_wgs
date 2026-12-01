@@ -1,0 +1,17 @@
+version: 1.2
+workflows:
+  - name: MASPHL_TB_WGS
+    subclass: WDL
+    primaryDescriptorPath: /workflows/wf_masphl_tb_wgs.wdl
+    testParameterFiles:
+      - /tests/inputs/masphl_tb_wgs_example.json
+  - name: MASPHL_TB_QC_Report
+    subclass: WDL
+    primaryDescriptorPath: /workflows/wf_tb_qc_report.wdl
+    testParameterFiles:
+      - /tests/inputs/tb_qc_report_example.json
+  - name: MASPHL_TB_BaseSpace_Load
+    subclass: WDL
+    primaryDescriptorPath: /workflows/wf_tb_basespace_load.wdl
+    testParameterFiles:
+      - /tests/inputs/tb_basespace_load_example.json

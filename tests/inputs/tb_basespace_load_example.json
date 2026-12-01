@@ -1,0 +1,10 @@
+{
+  "tb_basespace_load.basespace_run_id": "288967720",
+  "tb_basespace_load.basespace_project": "TB",
+  "tb_basespace_load.access_token": "REPLACE_WITH_workspace.access_token",
+  "tb_basespace_load.api_server": "https://api.basespace.illumina.com",
+  "tb_basespace_load.terra_project": "REPLACE_WITH_BILLING_PROJECT",
+  "tb_basespace_load.terra_workspace": "REPLACE_WITH_TB_WORKSPACE",
+  "tb_basespace_load.table_name": "sample_test",
+  "tb_basespace_load.write_to_table": true
+}

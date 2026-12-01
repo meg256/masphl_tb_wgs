@@ -1,0 +1,11 @@
+{
+  "masphl_tb_wgs.basespace_run_id": "288967720",
+  "masphl_tb_wgs.basespace_project": "TB",
+  "masphl_tb_wgs.access_token": "REPLACE_WITH_workspace.access_token",
+  "masphl_tb_wgs.api_server": "https://api.basespace.illumina.com",
+  "masphl_tb_wgs.terra_project": "REPLACE_WITH_BILLING_PROJECT",
+  "masphl_tb_wgs.terra_workspace": "REPLACE_WITH_TB_WORKSPACE",
+  "masphl_tb_wgs.table_name": "sample_test",
+  "masphl_tb_wgs.theiaprok_illumina_pe.merlin_magic.call_tbp_parser": true,
+  "masphl_tb_wgs.theiaprok_illumina_pe.merlin_magic.tbp_parser_docker_image": "us-docker.pkg.dev/general-theiagen/theiagen/tbp-parser:2.8.1"
+}
